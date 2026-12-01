@@ -182,6 +182,31 @@ describe('interaction.opened', () => {
     expect(offered).toEqual(APPROVAL.options)
   })
 
+  it('reports the stop to its caller, and opens nothing after it', async () => {
+    let creates = 0
+    const server = createServer((_req, res) => {
+      creates += 1
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ decisionId: 'never-stored', status: 'stopped', answered: false }))
+    })
+    const port = await listen(server)
+    const config = {
+      apiKey: 'pk_test.sk_test',
+      webhookSecret: 'whsec_test',
+      callbackOrigin: 'https://agent.example.com',
+      baseUrl: `http://127.0.0.1:${port}/api/v1/server`,
+    }
+    await expect(
+      openDecisions(config, {
+        requests: [APPROVAL, { ...APPROVAL, interactionId: 'req_2' }],
+        continuationToken: 'user_123',
+        principalId: 'user_123',
+      }),
+    ).rejects.toThrow(/was stopped/)
+    server.close()
+    expect(creates).toBe(1)
+  })
+
   it('refuses to open a decision when no end-user can be identified', async () => {
     await expect(
       openDecisions(

@@ -1,5 +1,6 @@
 import { defineTool } from 'eve/tools'
 import { createPusharyServer, type AskResult, type DecisionType } from '@pushary/server'
+import { describeAnswer } from '@pushary/server/adapters'
 
 export {
   pusharyChannel,
@@ -72,6 +73,7 @@ export const pickExternalId = (
 
 /** Turn a decision outcome into an unambiguous instruction for the model. */
 export const answerToModelText = (type: DecisionType, result: AskResult): string => {
+  if (result.status === 'stopped') return describeAnswer(type, result)
   if (!result.answered) {
     return `No answer (status: ${result.status}). Treat this as NOT approved and do not proceed.`
   }

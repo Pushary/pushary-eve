@@ -66,6 +66,19 @@ const ask = (r: Partial<AskResult>): AskResult => ({
   ...r,
 })
 
+describe('a stopped agent', () => {
+  it('tells the model it was stopped and never polls', async () => {
+    const calls = installFetch([
+      () => ({ json: { decisionId: 'never-stored', status: 'stopped', answered: false, type: 'confirm', handoffAction: 'stop' } }),
+    ])
+    const tool = pusharyAskHuman({ apiKey: 'pk_x.sk_y', externalId: 'u', timeoutMs: 5_000 })
+    const told = await tool.execute({ question: 'Go?', type: 'confirm' }, ctxWithPrincipal('u'))
+    expect(told).toContain('stopped in Pushary')
+    expect(calls.map((call) => call.method)).toEqual(['POST'])
+    expect(answerToModelText('confirm', ask({ status: 'stopped', answered: false, approved: false }))).not.toContain('No answer')
+  })
+})
+
 describe('pickExternalId', () => {
   it('config.externalId wins over the session principal', () => {
     expect(pickExternalId({ externalId: 'cfg' }, 'session')).toBe('cfg')

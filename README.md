@@ -137,7 +137,7 @@ If there is no principal and no configured `externalId`, the tool throws a clear
 
 ## Behavior that matters
 
-- **Fail-closed.** A declined, expired, or unanswered `confirm` is reported to the model as "not approved, do not proceed." Approval only happens on an explicit yes.
+- **Fail-closed.** A declined, expired, or unanswered `confirm` is reported to the model as "not approved, do not proceed." Approval only happens on an explicit yes. If the agent was already stopped in Pushary when it asks, the ask tool and the approval gate tell the model to stop. A stop that lands while a question is open reads as not approved. The channel cannot: eve logs an error from its handler and leaves the interaction open, and gives the handler no way to end it. No answer will arrive for that interaction, and a gated tool does not run. To end a session started through `/pushary/message`, call `POST /pushary/reset`.
 - **Serverless-safe.** Each ask blocks up to 55 seconds by default (`timeoutMs`). The decision stays answerable for its full lifetime.
 
 ## Config

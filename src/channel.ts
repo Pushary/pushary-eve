@@ -9,6 +9,9 @@ import {
 } from '@pushary/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 
+const AGENT_STOPPED =
+  'Pushary: this agent was stopped, so no decision was opened and no answer will arrive. End the session, for example with POST /pushary/reset.'
+
 /** One pending request as eve emits it on `interaction.opened`. */
 export interface InputRequest {
   readonly interactionId: string
@@ -394,7 +397,7 @@ export const openDecisions = async (
     if (offeredOptions) callbackUrl.searchParams.set('oid', offeredOptions)
     callbackUrl.searchParams.set('sig', signRouting(secret, token, request.interactionId, requester, offeredOptions))
 
-    await client.decisions.create({
+    const created = await client.decisions.create({
       question: request.prompt,
       type: decisionTypeFor(request),
       ...(options.length > 0 ? { options: options.map((o) => o.label) } : {}),
@@ -406,5 +409,6 @@ export const openDecisions = async (
       // Stable across replays, so a re-run of this step never asks twice.
       idempotencyKey: deterministicKey([token, request.interactionId]),
     })
+    if (created.status === 'stopped') throw new Error(AGENT_STOPPED)
   }
 }
