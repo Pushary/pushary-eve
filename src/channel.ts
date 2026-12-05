@@ -3,8 +3,8 @@ import {
   createPusharyServer,
   deterministicKey,
   parseDecisionCallback,
-  verifyWebhookSignature,
-  SIGNATURE_HEADER,
+  verifyTimestampedWebhookSignature,
+  TIMESTAMPED_SIGNATURE_HEADER,
   type DecisionType,
 } from '@pushary/server'
 import { createHmac, timingSafeEqual } from 'crypto'
@@ -259,7 +259,7 @@ export const pusharyChannel = (config: PusharyChannelConfig = {}) =>
       POST(ROUTE_ANSWER, async (req, { from }) => {
         const secret = resolveWebhookSecret(config)
         const rawBody = await req.text()
-        if (!verifyWebhookSignature(rawBody, req.headers.get(SIGNATURE_HEADER), secret)) {
+        if (!verifyTimestampedWebhookSignature(rawBody, req.headers.get(TIMESTAMPED_SIGNATURE_HEADER), secret)) {
           return new Response('invalid signature', { status: 401 })
         }
 

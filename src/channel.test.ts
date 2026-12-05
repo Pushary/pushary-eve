@@ -248,11 +248,14 @@ describe('pusharyChannel', () => {
   })
 })
 
+const signTimestamped = (secret: string, body: string, unixSeconds: number): string =>
+  `t=${unixSeconds},v1=${createHmac('sha256', secret).update(`${unixSeconds}.${body}`).digest('hex')}`
+const nowSeconds = (): number => Math.floor(Date.now() / 1000)
+
 describe('webhook signature', () => {
   it('matches what the Pushary callback sends', () => {
     const body = JSON.stringify({ correlationId: 'dec_1', answer: 'Approve' })
-    const expected = createHmac('sha256', 'whsec_test').update(body).digest('hex')
-    expect(expected).toHaveLength(64)
+    expect(signTimestamped('whsec_test', body, 1_700_000_000)).toMatch(/^t=1700000000,v1=[0-9a-f]{64}$/)
   })
 })
 
@@ -268,7 +271,17 @@ describe('an answer arriving from the phone', () => {
       routes: readonly { path: string; handler: (req: Request, ctx: unknown) => Promise<Response> }[]
     }).routes.find((route) => route.path === '/pushary/answer')
 
-  const deliver = async (answer: string, encoded: string | null, signature?: string, options: string = offered) => {
+  const timestampedHeaders = (body: string): Record<string, string> => ({
+    'pushary-signature': signTimestamped(secret, body, nowSeconds()),
+  })
+
+  const deliver = async (
+    answer: string,
+    encoded: string | null,
+    signature?: string,
+    options: string = offered,
+    callbackHeaders: (body: string) => Record<string, string> = timestampedHeaders,
+  ) => {
     const calls: { answers: unknown; options: unknown }[] = []
     const body = JSON.stringify({ correlationId: 'dec_1', answer })
     const url = new URL('https://a.example/pushary/answer')
@@ -280,7 +293,7 @@ describe('an answer arriving from the phone', () => {
     const request = new Request(url, {
       method: 'POST',
       body,
-      headers: { 'x-pushary-signature': createHmac('sha256', secret).update(body).digest('hex') },
+      headers: callbackHeaders(body),
     })
     const response = await answerRoute()?.handler(request, {
       from: () => ({ respond: async (answers: unknown, options: unknown) => { calls.push({ answers, options }) } }),
@@ -312,6 +325,27 @@ describe('an answer arriving from the phone', () => {
       answers: [{ interactionId, optionId: 'approve' }],
       options: { auth: { ...requester, attributes: {} } },
     }])
+  })
+
+  it('refuses a replayed callback whose timestamp is past the tolerance', async () => {
+    const stale = (body: string) => ({ 'pushary-signature': signTimestamped(secret, body, nowSeconds() - 301) })
+    const { calls, status } = await deliver('yes', encodeRequester(requester), undefined, offered, stale)
+    expect(status).toBe(401)
+    expect(calls).toEqual([])
+  })
+
+  it('refuses a callback signed only with the body-only header', async () => {
+    const bodyOnly = (body: string) => ({ 'x-pushary-signature': createHmac('sha256', secret).update(body).digest('hex') })
+    const { calls, status } = await deliver('yes', encodeRequester(requester), undefined, offered, bodyOnly)
+    expect(status).toBe(401)
+    expect(calls).toEqual([])
+  })
+
+  it('refuses a body-only signature moved into the timestamped header', async () => {
+    const moved = (body: string) => ({ 'pushary-signature': createHmac('sha256', secret).update(body).digest('hex') })
+    const { calls, status } = await deliver('yes', encodeRequester(requester), undefined, offered, moved)
+    expect(status).toBe(401)
+    expect(calls).toEqual([])
   })
 
   it('refuses a callback whose requester was changed after signing', async () => {

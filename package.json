@@ -1,6 +1,6 @@
 {
   "name": "@pushary/eve",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Phone approvals for Eve agents. Your agent asks, your user taps Approve or Deny.",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/human-in-the-loop-eve",
@@ -41,7 +41,7 @@
     "prepublishOnly": "npm run build && npm run typecheck"
   },
   "dependencies": {
-    "@pushary/server": "^2.7.0"
+    "@pushary/server": "^2.10.0"
   },
   "peerDependencies": {
     "eve": ">=1.0.0-0"
