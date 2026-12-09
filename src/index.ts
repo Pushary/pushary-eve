@@ -1,5 +1,5 @@
 import { defineTool } from 'eve/tools'
-import { createPusharyServer, type AskResult, type DecisionType } from '@pushary/server'
+import { createPusharyServer, type AskResult, type DecisionFallback, type DecisionType } from '@pushary/server'
 import { describeAnswer } from '@pushary/server/adapters'
 
 export {
@@ -36,6 +36,8 @@ export interface PusharyEveConfig {
   readonly timeoutMs?: number
   /** Override the API base URL (tests / self-host). */
   readonly baseUrl?: string
+  /** Also ask this backup person if the end user has not answered: one end user (`externalId`) or a `team` target, after `afterSeconds`. */
+  readonly fallback?: DecisionFallback
 }
 
 interface AskInput {
@@ -175,6 +177,7 @@ export const pusharyAskHuman = (config: PusharyEveConfig = {}) =>
         externalId,
         agentName: config.agentName,
         timeoutMs: config.timeoutMs,
+        ...(config.fallback ? { fallback: config.fallback } : {}),
       })
       return answerToModelText(type, result)
     },

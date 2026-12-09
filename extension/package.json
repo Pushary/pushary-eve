@@ -1,6 +1,6 @@
 {
   "name": "@pushary/eve-extension",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Phone approvals for Eve agents, as an Eve extension. Your agent asks, your user taps Approve or Deny.",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/human-in-the-loop-eve",
@@ -42,7 +42,7 @@
     "prepublishOnly": "npm run build && npm run typecheck"
   },
   "dependencies": {
-    "@pushary/eve": "^0.4.0",
+    "@pushary/eve": "^0.5.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

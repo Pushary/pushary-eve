@@ -142,7 +142,7 @@ If there is no principal and no configured `externalId`, the tool throws a clear
 
 ## Config
 
-`pusharyAskHuman(config?)` / `pusharyConnectPhone(config?)` accept `{ apiKey?, externalId?, agentName?, timeoutMs?, baseUrl? }`. `apiKey` defaults to `process.env.PUSHARY_API_KEY`.
+`pusharyAskHuman(config?)` / `pusharyConnectPhone(config?)` accept `{ apiKey?, externalId?, agentName?, timeoutMs?, baseUrl?, fallback? }`. `fallback` also asks a backup person if the end user has not answered, for example `{ externalId: 'manager_1', afterSeconds: 600 }`. `apiKey` defaults to `process.env.PUSHARY_API_KEY`.
 
 ## Under the hood
 

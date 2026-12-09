@@ -116,6 +116,14 @@ describe('pusharyAskHuman tool', () => {
     expect(out).toContain('approved')
   })
 
+  it('sends the configured backup person', async () => {
+    const fallback = { team: { targetKind: 'role', targetRole: 'admin' }, afterSeconds: 300 } as const
+    const calls = installFetch([() => ({ json: { decisionId: 'd', status: 'answered', answered: true, value: 'yes', type: 'confirm' } })])
+    const tool = pusharyAskHuman({ apiKey: 'pk_x.sk_y', baseUrl: 'https://pushary.com/api/v1/server', fallback })
+    await tool.execute({ question: 'Ship it?', type: 'confirm' }, ctxWithPrincipal('user_9'))
+    expect(calls[0].body?.fallback).toEqual(fallback)
+  })
+
   it('throws a clear error when there is no principal and no configured externalId', async () => {
     installFetch([() => ({ json: {} })])
     const tool = pusharyAskHuman({ apiKey: 'pk_x.sk_y' })

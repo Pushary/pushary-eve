@@ -5,6 +5,7 @@ import {
   parseDecisionCallback,
   verifyTimestampedWebhookSignature,
   TIMESTAMPED_SIGNATURE_HEADER,
+  type DecisionFallback,
   type DecisionType,
 } from '@pushary/server'
 import { createHmac, timingSafeEqual } from 'crypto'
@@ -60,6 +61,8 @@ export interface PusharyChannelConfig {
   readonly requireReachable?: boolean
   /** Override the API base URL (tests / self-host). */
   readonly baseUrl?: string
+  /** Also ask this backup person if the end user has not answered: one end user (`externalId`) or a `team` target, after `afterSeconds`. */
+  readonly fallback?: DecisionFallback
 }
 
 // eve mounts a route at the literal path given to POST(); the channel file stem
@@ -406,6 +409,7 @@ export const openDecisions = async (
       ...(config.agentName ? { agentName: config.agentName } : {}),
       ...(config.expiresInSeconds ? { expiresInSeconds: config.expiresInSeconds } : {}),
       ...(config.requireReachable ? { requireReachable: config.requireReachable } : {}),
+      ...(config.fallback ? { fallback: config.fallback } : {}),
       // Stable across replays, so a re-run of this step never asks twice.
       idempotencyKey: deterministicKey([token, request.interactionId]),
     })

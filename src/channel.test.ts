@@ -148,6 +148,7 @@ describe('interaction.opened', () => {
         webhookSecret: 'whsec_test',
         callbackOrigin: 'https://agent.example.com/',
         agentName: 'Test agent',
+        fallback: { externalId: 'manager_1', afterSeconds: 600 },
         baseUrl: `http://127.0.0.1:${port}/api/v1/server`,
       },
       { requests: [APPROVAL], continuationToken: 'user_123', principalId: 'user_123' },
@@ -164,6 +165,7 @@ describe('interaction.opened', () => {
     expect(body.options).toEqual(['Approve', 'Deny'])
     expect(body.externalId).toBe('user_123')
     expect(body.agentName).toBe('Test agent')
+    expect(body.fallback).toEqual({ externalId: 'manager_1', afterSeconds: 600 })
     // Stable across replays, so a re-run never asks the same human twice.
     expect(body.idempotencyKey).toEqual(expect.any(String))
 

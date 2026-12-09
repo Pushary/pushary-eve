@@ -1,4 +1,5 @@
 import type { ApprovalContext, ApprovalStatus } from 'eve/tools/approval'
+import type { DecisionFallback } from '@pushary/server'
 import { createAdapterKernel, renderApprovalQuestion } from '@pushary/server/adapters'
 
 /** Resolves a value from the approval context of a single tool call. */
@@ -35,6 +36,8 @@ export interface PusharyApprovalConfig<TInput = Record<string, unknown>> {
   readonly question?: ApprovalResolver<TInput, string>
   /** Override the API base URL (tests / self-host). */
   readonly baseUrl?: string
+  /** Also ask this backup person if the end user has not answered: one end user (`externalId`) or a `team` target, after `afterSeconds`. */
+  readonly fallback?: DecisionFallback
 }
 
 const kernel = createAdapterKernel('pusharyApproval()')

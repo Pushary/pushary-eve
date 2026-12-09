@@ -52,6 +52,7 @@ export default pushary({
 | `apiKey` | Falls back to `process.env.PUSHARY_API_KEY` |
 | `externalId` | Bind a fixed end-user. Defaults to the session principal |
 | `agentName` | Shown on the approval so the human knows who is asking |
+| `fallback` | Also ask a backup person if the end user has not answered: `{ externalId, afterSeconds }` or `{ team: { targetKind: 'role', targetRole: 'admin' }, afterSeconds }` |
 | `timeoutMs` | How long each ask blocks. Serverless-safe by default |
 | `baseUrl` | Override the API base URL (tests / self-host) |
 
