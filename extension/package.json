@@ -1,7 +1,7 @@
 {
   "name": "@pushary/eve-extension",
-  "version": "0.3.0",
-  "description": "Phone approvals for Eve agents, as an Eve extension. Your agent asks, your user taps Approve or Deny.",
+  "version": "0.3.1",
+  "description": "Phone approvals for Eve agents, as an Eve extension. Your agent asks, your user taps Approve or Deny. Miss the push and Pushary can call them.",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/human-in-the-loop-eve",
   "repository": {
@@ -65,7 +65,8 @@
     "hitl",
     "approval",
     "agent",
-    "tool-approval"
+    "tool-approval",
+    "phone-call"
   ],
   "engines": {
     "node": ">=24"
