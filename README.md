@@ -13,6 +13,7 @@ Phone approvals for [Eve](https://eve.dev) agents. Your agent asks, your user ta
 - A Pushary Partner plan, from $99 a month. [Start the trial](https://pushary.com/sign-up?from=agent&plan=partner&utm_source=github&utm_medium=oss-adapter&utm_campaign=pushary-eve&utm_content=partner-start).
 - An API key from [Partner onboarding](https://pushary.com/onboarding/partner?utm_source=github&utm_medium=oss-adapter&utm_campaign=pushary-eve&utm_content=partner-start), set as `PUSHARY_API_KEY`.
 - Your users install the free Pushary app ([iPhone](https://apps.apple.com/us/app/pushary/id6785677563), [Android](https://play.google.com/store/apps/details?id=com.pushary.app)). They never sign up or pay.
+- No phone at hand? Test with a [sandbox key](https://pushary.com/docs/agents/embed-testing?utm_source=github&utm_medium=oss-adapter&utm_campaign=pushary-eve&utm_content=guide#api-sandbox) in place of the live one. Any plan or trial can make one. A simulator answers right away, with yes or the first option, and nobody gets a notification. There is no customer to connect first, and `pusharyConnectPhone` is refused with this key. [The channel](#the-channel) needs a live key: its answers come by signed webhook, and a sandbox key can't read the signing secret.
 
 ## What your customer gets
 
@@ -96,6 +97,22 @@ user lives somewhere else, look it up on your server from the session.
 
 `pusharyApproval<TInput>()` is generic over your tool's input, so `ctx.toolInput` is
 typed inside a `question` builder.
+
+## In a scheduled run
+
+It is 2 AM and the agent needs a yes. A markdown schedule has no channel, so with Eve's own `always()` the approval opens, nobody can answer it, and the session ends as failed. `pusharyApproval()` asks on a phone instead. The run waits, the tool runs on a yes, and a no or no answer keeps it from running.
+
+Name the person, because a scheduled run has no signed-in user. They must have connected their phone first, or every run is refused. And give them longer than the default 55 seconds:
+
+```ts
+approval: pusharyApproval({
+  externalId: 'release-lead',
+  timeoutMs: 180_000,
+  expiresInSeconds: 180,
+})
+```
+
+Set both times the same, so the question closes when the run stops waiting. The run stays open that whole time, so keep `timeoutMs` under the time limit of your host. For a phone call after a missed push, allow at least 6 minutes and run inside that person's calling hours.
 
 ## The channel
 
